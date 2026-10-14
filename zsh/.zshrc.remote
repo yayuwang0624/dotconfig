@@ -1,0 +1,185 @@
+[[ -o interactive ]] || return
+
+export LANG=${LANG:-en_US.UTF-8}
+
+typeset -U path PATH fpath
+path=($HOME/.local/bin $HOME/bin $path)
+
+ZCACHE=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
+[[ -d $ZCACHE ]] || mkdir -p $ZCACHE
+
+HISTFILE=$ZCACHE/history
+HISTSIZE=200000
+SAVEHIST=200000
+setopt extended_history inc_append_history share_history
+setopt hist_ignore_all_dups hist_ignore_space hist_reduce_blanks hist_verify
+setopt auto_cd auto_pushd pushd_ignore_dups pushd_silent
+setopt extended_glob interactive_comments long_list_jobs notify
+setopt no_beep no_flow_control
+unsetopt correct correct_all
+
+autoload -Uz colors && colors
+(( $+commands[dircolors] )) && eval "$(dircolors -b)"
+
+autoload -Uz compinit
+compinit -d $ZCACHE/zcompdump-$HOST-$ZSH_VERSION
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*:descriptions' format '%F{yellow}[%d]%f'
+zstyle ':completion:*:warnings' format '%F{red}no match%f'
+zstyle ':completion:*' use-cache on
+zstyle ':completion:*' cache-path $ZCACHE/zcompcache
+zstyle ':completion:*:(ssh|scp|sftp|rsync):*' hosts off
+
+autoload -Uz vcs_info add-zsh-hook
+zstyle ':vcs_info:*' enable git
+zstyle ':vcs_info:git:*' formats ' %F{magenta}%b%f'
+zstyle ':vcs_info:git:*' actionformats ' %F{magenta}%b%f %F{red}%a%f'
+add-zsh-hook precmd vcs_info
+setopt prompt_subst
+PROMPT='%F{green}%n@%m%f %F{blue}%~%f${vcs_info_msg_0_} %(?..%F{red}%?%f )%F{cyan}%#%f '
+
+bindkey -e
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search
+bindkey '^P' up-line-or-beginning-search
+bindkey '^N' down-line-or-beginning-search
+bindkey '^[[H' beginning-of-line
+bindkey '^[[F' end-of-line
+bindkey '^[[3~' delete-char
+bindkey '^T' transpose-chars
+bindkey '\ec' capitalize-word
+bindkey '\el' down-case-word
+bindkey -r '^J'
+bindkey -r '^O'
+
+ssh_agent_setup() {
+  emulate -L zsh
+
+  if [[ -S "$SSH_AUTH_SOCK" ]]; then
+    ssh-add -l &>/dev/null
+    (( $? != 2 )) && return
+  fi
+
+  if [[ -S "$XDG_RUNTIME_DIR/ssh-agent.socket" ]]; then
+    export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+    return
+  fi
+
+  local rundir="${XDG_RUNTIME_DIR:-$HOME/.local/run}"
+  local agent_file="$rundir/ssh-agent.$HOST.env"
+  local lock="$rundir/ssh-agent.$HOST.lock"
+  mkdir -p "$rundir"
+
+  local lock_fd locked=0
+  if (( $+commands[flock] )) && exec {lock_fd}>"$lock"; then
+    if flock "$lock_fd"; then
+      locked=1
+    else
+      exec {lock_fd}>&-
+    fi
+  fi
+
+  [[ -r "$agent_file" ]] && source "$agent_file" > /dev/null
+  ssh-add -l &>/dev/null
+  if (( $? == 2 )); then
+    ssh-agent > "$agent_file"
+    source "$agent_file" > /dev/null
+  fi
+
+  (( locked )) && { flock -u "$lock_fd"; exec {lock_fd}>&-; }
+}
+
+ssh_agent_setup
+
+if (( $+commands[emacsclient] )); then
+  export ALTERNATE_EDITOR=''
+  export EDITOR='emacsclient -t'
+elif (( $+commands[vim] )); then
+  export EDITOR='vim'
+fi
+export VISUAL=$EDITOR
+export PAGER=less
+export LESS='-R -F -X -i'
+
+export LESS_TERMCAP_md=$'\e[1;34m'
+export LESS_TERMCAP_us=$'\e[4;36m'
+export LESS_TERMCAP_so=$'\e[1;33;44m'
+export LESS_TERMCAP_me=$'\e[0m'
+export LESS_TERMCAP_ue=$'\e[0m'
+export LESS_TERMCAP_se=$'\e[0m'
+
+if (( $+commands[eza] )); then
+  alias ls='eza -l --icons -s modified'
+elif (( $+commands[exa] )); then
+  alias ls='exa -l --icons -s modified'
+elif ls --color=auto -d . &>/dev/null; then
+  alias ls='ls --color=auto -lh'
+  alias la='ls --color=auto -lhA'
+fi
+
+if (( $+commands[bat] )); then
+  alias cat='bat'
+elif (( $+commands[batcat] )); then
+  alias cat='batcat'
+fi
+
+alias grep='grep --color=auto'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias gs='git status'
+alias df='df -h'
+alias du='du -h'
+
+clip() {
+  printf '\e]52;c;%s\a' "$(base64 | tr -d '\n')" > /dev/tty
+}
+
+[[ -r $HOME/.cargo/env ]] && source $HOME/.cargo/env
+[[ -d $HOME/.cargo/bin ]] && path=($HOME/.cargo/bin $path)
+[[ -d $HOME/go/bin ]] && path=($HOME/go/bin $path)
+
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+(( $+commands[starship] )) && eval "$(starship init zsh)"
+(( $+commands[fzf] )) && eval "$(fzf --zsh)"
+(( $+commands[uv] )) && eval "$(uv generate-shell-completion zsh)"
+
+ZPLUGDIR=${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins
+
+plug_clone() {
+  [[ -d $ZPLUGDIR/${1:t} ]] && return
+  (( $+commands[git] )) || return 1
+  print -P "%F{yellow}installing ${1:t}%f"
+  git clone --depth 1 -q https://github.com/$1 $ZPLUGDIR/${1:t}
+}
+
+plug() {
+  plug_clone $1 && source $ZPLUGDIR/${1:t}/${1:t}.plugin.zsh
+}
+
+omz_plug() {
+  local omz=$ZPLUGDIR/ohmyzsh p
+  plug_clone ohmyzsh/ohmyzsh || return
+  source $omz/lib/git.zsh
+  for p; source $omz/plugins/$p/$p.plugin.zsh
+}
+
+plug_update() {
+  local d
+  for d in $ZPLUGDIR/*(/N); git -C $d pull -q --ff-only
+}
+
+omz_plugins=(git cp ssh sudo extract colored-man-pages safe-paste)
+(( $+commands[direnv] )) && omz_plugins+=direnv
+omz_plug $omz_plugins
+
+(( $+commands[fzf] )) && plug Aloxaf/fzf-tab
+plug zsh-users/zsh-autosuggestions
+plug zsh-users/zsh-syntax-highlighting
+
+[[ -r $HOME/.zshrc.local ]] && source $HOME/.zshrc.local
