@@ -1,5 +1,6 @@
 #!/bin/bash
 BATTERY_NAME=macsmc-battery
+[ -d "/sys/class/power_supply/${BATTERY_NAME}" ] || exit 0
 cap="$(cat /sys/class/power_supply/${BATTERY_NAME}/capacity)"
 status="$(cat /sys/class/power_supply/${BATTERY_NAME}/status)"
 estimated="$(acpi -b | grep -E 'remaining|until' | awk '{print $5}')"

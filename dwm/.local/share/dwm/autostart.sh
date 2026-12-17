@@ -9,9 +9,11 @@ run_once () {
 }
 
 focus_primary_monitor () {
-    let x=3840/2+2160
-    let y=2160/2
-    if command -v xdotool > /dev/null 2>&1 ; then
+    geometry=$(xrandr | sed -nE 's/.* primary ([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+).*/\1 \2 \3 \4/p')
+    read -r width height left top <<< "$geometry"
+    if [ -n "$top" ] && command -v xdotool > /dev/null 2>&1 ; then
+        x=$((left + width / 2))
+        y=$((top + height / 2))
         xdotool mousemove $x $y
         xdotool click 1
     fi
@@ -32,6 +34,7 @@ focus_primary_monitor
 
 run_once emacs emacs
 run_once zen-bin zen-browser
+run_once zen zen-beta
 run_once tauonmb tauonmb
 run_once volnoti volnoti
 run_once dunst dunst
@@ -41,6 +44,7 @@ run_once dwmblocks dwmblocks
 run_once fcitx5 fcitx5 -d
 run_once feh feh --bg-tile ~/Documents/Wallpapers/mao.jpg --bg-fill ~/Documents/Wallpapers/mao_v.png
 run_once Snipaste Snipaste
+run_once Snipaste snipaste
 # run_once WeChat.exe WeChat
 run_once Discord discord
 run_once monitor_indicator monitor_indicator

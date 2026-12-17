@@ -4,8 +4,8 @@
 free_output=$(free -m | grep Mem)
 df_output=$(df -h $HOME | tail -n 1)
 # Used and total memory
-MEMUSED=$(echo $free_output | awk '{print $3}' | sed -E 's/$/\/1024/' | bc -l | xargs printf "%.1f")
-MEMTOT=$(echo $free_output | awk '{print $2}' | sed -E 's/$/\/1024/' | bc -l | xargs printf "%.1f")
+MEMUSED=$(echo $free_output | awk '{printf "%.1f", $3/1024}')
+MEMTOT=$(echo $free_output | awk '{printf "%.1f", $2/1024}')
 
 # CPU temperature
 CPU=$(top -bn1 | grep Cpu | awk '{print $2}')%
