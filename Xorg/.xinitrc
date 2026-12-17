@@ -45,4 +45,9 @@ export GLFW_IM_MODULE=ibus
 export DESKTOP_SESSION=dwm
 export XDG_SESSION_TYPE=x11
 
+systemctl --user import-environment DISPLAY XAUTHORITY DESKTOP_SESSION XDG_SESSION_TYPE
+if command -v dbus-update-activation-environment > /dev/null 2>&1 ; then
+    dbus-update-activation-environment DISPLAY XAUTHORITY DESKTOP_SESSION XDG_SESSION_TYPE
+fi
+
 exec dwm > dwm.log
