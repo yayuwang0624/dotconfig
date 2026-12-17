@@ -24,19 +24,19 @@
     # dynamic width from 0 to 300
     # width = (0, 300)
     # constant width of 300
-    width = 400
+    width = 600
 
     # The maximum height of a single notification, excluding the frame.
-    height = 600
+    height = 900
 
     # Position the notification in the top right corner
     origin = top-right
 
     # Offset from the origin
-    offset = 30x100
+    offset = 45x150
 
     # Scale factor. It is auto-detected if value is 0.
-    scale = 0
+    scale = 1
 
     # Maximum number of notification (0 means no limit)
     notification_limit = 0
@@ -49,16 +49,16 @@
 
     # Set the progress bar height. This includes the frame, so make sure
     # it's at least twice as big as the frame width.
-    progress_bar_height = 10
+    progress_bar_height = 15
 
     # Set the frame width of the progress bar
-    progress_bar_frame_width = 1
+    progress_bar_frame_width = 2
 
     # Set the minimum width for the progress bar
-    progress_bar_min_width = 150
+    progress_bar_min_width = 225
 
     # Set the maximum width for the progress bar
-    progress_bar_max_width = 300
+    progress_bar_max_width = 450
 
 
     # Show how many messages are currently hidden (because of
@@ -73,20 +73,20 @@
     # Draw a line of "separator_height" pixel height between two
     # notifications.
     # Set to 0 to disable.
-    separator_height = 2
+    separator_height = 3
 
     # Padding between text and separator.
-    padding = 8
+    padding = 12
 
     # Horizontal padding.
-    horizontal_padding = 8
+    horizontal_padding = 12
 
     # Padding between text and icon.
     text_icon_padding = 0
 
     # Defines width in pixels of frame around the notification window.
     # Set to 0 to disable.
-    frame_width = 3
+    frame_width = 5
 
     # Defines color of the frame around the notification window.
     frame_color = "#aaaaaa"
@@ -190,10 +190,10 @@
     # Scale small icons up to this size, set to 0 to disable. Helpful
     # for e.g. small files or high-dpi screens. In case of conflict,
     # max_icon_size takes precedence over this.
-    min_icon_size = 128
+    min_icon_size = 192
 
     # Scale larger icons down to this size, set to 0 to disable
-    max_icon_size = 128
+    max_icon_size = 192
     # Paths to default icons.
     icon_path = /usr/share/icons/hicolor/32x32/actions:/usr/share/icons/hicolor/32x32/animations:/usr/share/icons/hicolor/32x32/apps:/usr/share/icons/hicolor/32x32/categories:/usr/share/icons/hicolor/32x32/devices:/usr/share/icons/hicolor/32x32/emblems:/usr/share/icons/hicolor/32x32/emotes:/usr/share/icons/hicolor/32x32/filesystems:/usr/share/icons/hicolor/32x32/intl:/usr/share/icons/hicolor/32x32/mimetypes:/usr/share/icons/hicolor/32x32/places:/usr/share/icons/hicolor/32x32/status:/usr/share/icons/hicolor/32x32/stock
 
