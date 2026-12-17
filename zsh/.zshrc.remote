@@ -123,6 +123,7 @@ elif ls --color=auto -d . &>/dev/null; then
   alias la='ls --color=auto -lhA'
 fi
 
+export BAT_THEME=ansi
 if (( $+commands[bat] )); then
   alias cat='bat'
 elif (( $+commands[batcat] )); then
@@ -145,7 +146,6 @@ clip() {
 [[ -d $HOME/go/bin ]] && path=($HOME/go/bin $path)
 
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
-(( $+commands[starship] )) && eval "$(starship init zsh)"
 (( $+commands[fzf] )) && eval "$(fzf --zsh)"
 (( $+commands[uv] )) && eval "$(uv generate-shell-completion zsh)"
 
@@ -165,7 +165,8 @@ plug() {
 omz_plug() {
   local omz=$ZPLUGDIR/ohmyzsh p
   plug_clone ohmyzsh/ohmyzsh || return
-  source $omz/lib/git.zsh
+  local lib
+  for lib in async_prompt git prompt_info_functions spectrum; source $omz/lib/$lib.zsh
   for p; source $omz/plugins/$p/$p.plugin.zsh
 }
 
@@ -174,6 +175,7 @@ plug_update() {
   for d in $ZPLUGDIR/*(/N); git -C $d pull -q --ff-only
 }
 
+ZSH_THEME=robbyrussell
 omz_plugins=(git cp ssh sudo extract colored-man-pages safe-paste)
 (( $+commands[direnv] )) && omz_plugins+=direnv
 omz_plug $omz_plugins
@@ -181,5 +183,21 @@ omz_plug $omz_plugins
 (( $+commands[fzf] )) && plug Aloxaf/fzf-tab
 plug zsh-users/zsh-autosuggestions
 plug zsh-users/zsh-syntax-highlighting
+[[ $COLORTERM == (truecolor|24bit) || $TERM == xterm-kitty ]] || zmodload zsh/nearcolor 2>/dev/null
+ZSH_HIGHLIGHT_STYLES[default]=fg=cyan
+ZSH_HIGHLIGHT_STYLES[suffix-alias]=fg=blue,underline
+ZSH_HIGHLIGHT_STYLES[precommand]=fg=blue,underline
+ZSH_HIGHLIGHT_STYLES[autodirectory]=fg=blue,underline
+ZSH_HIGHLIGHT_STYLES[path]=fg=blue,underline
+ZSH_HIGHLIGHT_STYLES[arg0]=fg=blue,bold
+ZSH_HIGHLIGHT_STYLES[single-hyphen-option]=fg=cyan,underline
+ZSH_HIGHLIGHT_STYLES[double-hyphen-option]=fg=cyan,underline
+ZSH_HIGHLIGHT_STYLES[comment]=fg='#5B6268',bold
 
 [[ -r $HOME/.zshrc.local ]] && source $HOME/.zshrc.local
+
+if [[ -n $ZSH_THEME && -r $ZPLUGDIR/ohmyzsh/themes/$ZSH_THEME.zsh-theme ]]; then
+  source $ZPLUGDIR/ohmyzsh/themes/$ZSH_THEME.zsh-theme
+elif (( $+commands[starship] )); then
+  eval "$(starship init zsh)"
+fi
