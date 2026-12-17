@@ -19,9 +19,11 @@ while True:
             if retry == max_retry:
                 break
             output += process.stdout.readline()
+            print(output)
             try:
                 message = json.loads(output.strip("\n"))
                 output = ""
+                retry = 0
                 if event in message:
                     subprocess.run(
                         [
