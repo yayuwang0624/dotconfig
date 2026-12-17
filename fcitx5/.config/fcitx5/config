@@ -15,7 +15,7 @@ AltTriggerKeys=
 # ModifierOnlyKeyTimeout=250
 
 [Hotkey/TriggerKeys]
-0=Control+Alt+space
+0=Control+Super+space
 1=Zenkaku_Hankaku
 2=Hangul
 
