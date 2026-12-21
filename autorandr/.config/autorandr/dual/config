@@ -2,25 +2,15 @@ output DP-2
 off
 output DP-3
 off
-output HDMI-1
+output HDMI-0
 crtc 1
 mode 3840x2160
 pos 0x0
 rate 60.00
 rotate left
-x-prop-non_desktop 0
-x-prop-scaling_mode None
-x-prop-underscan off
-x-prop-underscan_hborder 0
-x-prop-underscan_vborder 0
-output DP-1
+output DP-0
 crtc 0
 mode 3840x2160
 pos 2160x0
 primary
 rate 60.00
-x-prop-non_desktop 0
-x-prop-scaling_mode None
-x-prop-underscan off
-x-prop-underscan_hborder 0
-x-prop-underscan_vborder 0
