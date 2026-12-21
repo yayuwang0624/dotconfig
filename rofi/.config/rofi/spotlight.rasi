@@ -33,7 +33,7 @@ window {
 }
 
 inputbar {
-    font:       "SauceCodePro Nerd Font Mono 24";
+    font:       "SauceCodePro Nerd Font Mono 16";
     padding:    12px;
     spacing:    12px;
     children:   [ icon-search, entry ];
