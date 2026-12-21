@@ -2,7 +2,7 @@
 Description=Xremap Daemon
 
 [Service]
-ExecStart=/usr/bin/xremap /home/yayu/.config/xremap/config.yml
+ExecStart=%h/.cargo/bin/xremap --watch=device,config %h/.config/xremap/config.yml
 
 [Install]
 WantedBy=default.target
