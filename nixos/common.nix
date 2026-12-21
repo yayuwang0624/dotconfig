@@ -1,11 +1,20 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 
 let
   dwm-flexipatch = pkgs.stdenv.mkDerivation {
     pname = "dwm-flexipatch";
     version = "6.4";
     src = /home/yayu/Project/dwm-flexipatch;
-    buildInputs = with pkgs; [ fontconfig freetype libx11 libxcursor libxft libxinerama libxrender yajl ];
+    buildInputs = with pkgs; [
+      fontconfig
+      freetype
+      libx11
+      libxcursor
+      libxft
+      libxinerama
+      libxrender
+      yajl
+    ];
     env.NIX_LDFLAGS = "-lXcursor";
     preBuild = "make clean";
     makeFlags = [
@@ -24,16 +33,27 @@ let
     makeFlags = [ "PREFIX=$(out)" ];
   };
 
-  zen-browser = (import (builtins.fetchTarball {
-    url = "https://github.com/0xc000022070/zen-browser-flake/archive/4e50f8583c504ec76f270d7ad481f6e63ada0b30.tar.gz";
-    sha256 = "0yg19nyjnnb687qdhw7hpznn865afrmvanad8wbrx66w2f39ad9j";
-  }) { inherit pkgs; }).beta;
+  zen-browser = (import inputs.zen-browser { inherit pkgs; }).beta;
 in
 {
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
+
   networking.networkmanager.enable = true;
 
   time.timeZone = "America/Vancouver";
   i18n.defaultLocale = "en_CA.UTF-8";
+
+  i18n.inputMethod = {
+    enable = true;
+    type = "fcitx5";
+    fcitx5.addons = with pkgs; [
+      fcitx5-rime
+      fcitx5-gtk
+    ];
+  };
 
   services.xserver = {
     enable = true;
@@ -44,11 +64,22 @@ in
     };
   };
 
+  hardware.graphics.enable = true;
+
   users.users."yayu" = {
     isNormalUser = true;
     description = "yayu";
     shell = pkgs.zsh;
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+    ];
+    packages = with pkgs; [ ];
+  };
+
+  virtualisation.podman = {
+    enable = true;
+    dockerCompat = true;
   };
 
   nixpkgs.config.allowUnfree = true;
@@ -56,24 +87,89 @@ in
   programs.zsh.enable = true;
   programs.direnv.enable = true;
   programs.nix-ld.enable = true;
+  programs.nix-ld.libraries = with pkgs; [
+    libglvnd
+    libx11
+    libxext
+    libxcursor
+    libxi
+    libxrandr
+    libxfixes
+    libxinerama
+    libxscrnsaver
+    libxxf86vm
+    libxkbcommon
+    wayland
+    alsa-lib
+    libpulseaudio
+    dbus
+  ];
   programs.ssh.startAgent = true;
+  programs.ssh.enableAskPassword = false;
   programs.gnupg.agent.enable = true;
 
   environment.systemPackages = with pkgs; [
-    dwm-flexipatch dwmblocks autorandr rofi stow
-    xclip xdotool xsel wmctrl xrdb xmodmap xrandr setxkbmap xset xev xprop xinput xwininfo xauth
-    feh libnotify dunst picom
-    pasystray pavucontrol phinger-cursors
-    zen-browser firefox geckodriver
+    dwm-flexipatch
+    dwmblocks
+    autorandr
+    rofi
+    stow
+    xclip
+    xdotool
+    xsel
+    wmctrl
+    xrdb
+    xmodmap
+    xrandr
+    setxkbmap
+    xset
+    xev
+    xprop
+    xinput
+    xwininfo
+    xauth
+    feh
+    libnotify
+    dunst
+    picom
+    pasystray
+    pavucontrol
+    phinger-cursors
+    brightnessctl
+    zen-browser
+    firefox
+    geckodriver
 
-    kitty starship bat eza btop fastfetch fd ripgrep fzf delta zoxide
-    vim (pkgs.emacs.pkgs.withPackages (epkgs: [ epkgs.jinx ]))
+    lxqt.pcmanfm-qt
+    papirus-icon-theme
+
+    kitty
+    starship
+    bat
+    eza
+    btop
+    fastfetch
+    fd
+    ripgrep
+    fzf
+    atuin
+    delta
+    zoxide
+    vim
+    (pkgs.emacs.pkgs.withPackages (epkgs: [ epkgs.jinx ]))
     hunspellDicts.en_US-large
 
-    git gcc cmake
+    git
+    gcc
+    cmake
     nodejs
-    nixd nixfmt
-    jq file
+    python3
+    nixd
+    nixfmt
+    texliveFull
+    texlab
+    jq
+    file
     wget
 
     wechat
@@ -84,14 +180,39 @@ in
     nerd-fonts.sauce-code-pro
     nerd-fonts.symbols-only
     noto-fonts
+    noto-fonts-cjk-sans
     symbola
   ];
 
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+      AllowUsers = [ "yayu" ];
+    };
+  };
+
   services.envfs.enable = true;
+
   services.flatpak.enable = true;
   xdg.portal = {
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
     config.common.default = "gtk";
   };
+
+  services.gvfs.enable = true;
+  qt = {
+    enable = true;
+    style = "kvantum";
+  };
+
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
+  nix.settings.auto-optimise-store = true;
 }
