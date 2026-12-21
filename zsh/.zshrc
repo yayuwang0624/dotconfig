@@ -397,6 +397,10 @@ export PATH=$HOME/.cargo/bin:$PATH
 
 export PATH=$HOME/go/bin:$PATH
 
+if command -v mise &>/dev/null; then
+  eval "$(mise activate zsh --shims)"
+fi
+
 # uv — Python interpreter manager, venv, and package installer
 # Docs: https://docs.astral.sh/uv/
 if command -v uv &>/dev/null; then
@@ -420,3 +424,4 @@ if [ -f "$HOME/Project/LLCT/docker/google-cloud-sdk/completion.zsh.inc" ]; then 
 
 
 if [ -d "$HOME/Project/codeql" ]; then export PATH=$HOME/Project/codeql:$PATH; fi
+if command -v atuin &>/dev/null; then eval "$(atuin init zsh --disable-up-arrow)"; fi
