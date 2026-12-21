@@ -2,3 +2,5 @@
 .claude/
 crash.log
 touchpad-rotate/.local/bin/touchpad-rotate
+*.target.wants/
+rime-ice/.config/ibus/bus/
