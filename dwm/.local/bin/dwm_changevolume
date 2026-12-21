@@ -1,0 +1,14 @@
+#!/bin/sh
+
+case "$1" in
+    up) wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 2%+ ;;
+    down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%- ;;
+    *) echo "usage: $0 up|down" >&2; exit 2 ;;
+esac
+
+for dir in /run/current-system/sw/share /usr/share; do
+    sound="$dir/sounds/freedesktop/stereo/audio-volume-change.oga"
+    if [ -f "$sound" ]; then
+        exec flock -n "${XDG_RUNTIME_DIR:-/tmp}/dwm_changevolume.lock" pw-play "$sound"
+    fi
+done

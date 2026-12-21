@@ -38,7 +38,7 @@ run_once zen zen-beta
 run_once tauonmb tauonmb
 run_once volnoti volnoti
 run_once dunst dunst
-run_once pasystray pasystray -S
+run_once pasystray pasystray
 run_once picom picom
 run_once dwmblocks dwmblocks
 run_once fcitx5 fcitx5 -d
